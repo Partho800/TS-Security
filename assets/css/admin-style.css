@@ -1,0 +1,635 @@
+/* Ultra-Premium Admin Light UI for TS Security */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+.ts-sccb-wrap {
+    margin: 20px 20px 20px 0;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Main Container (White Mode & Full Width) */
+.ts-sccb-container {
+    background: #ffffff;
+    color: #1e293b;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 
+                0 1px 3px rgba(0, 0, 0, 0.02);
+    padding: 35px;
+    width: 100%; /* Full Width */
+    max-width: 100%; /* Spans full width */
+    border: 1px solid #e2e8f0;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Decorative Background Glows (Soften for light mode) */
+.ts-sccb-container::before {
+    content: '';
+    position: absolute;
+    top: -150px;
+    right: -150px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.ts-sccb-container::after {
+    content: '';
+    position: absolute;
+    bottom: -150px;
+    left: -150px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.ts-sccb-container > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* Header Area */
+.ts-sccb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 25px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.ts-sccb-header-flex {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.ts-sccb-logo {
+    position: relative;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: #ffffff;
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 15px rgba(79, 70, 229, 0.2);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.ts-sccb-logo .dashicons {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+}
+
+.ts-sccb-logo:hover {
+    transform: scale(1.05) rotate(2deg);
+}
+
+.ts-sccb-header-text h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+}
+
+.ts-sccb-header-text p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+    font-weight: 400;
+}
+
+.ts-sccb-badge {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.02);
+}
+
+.ts-sccb-badge-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #10b981;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 6px #10b981;
+    animation: ts-badge-pulse 2s infinite;
+}
+
+@keyframes ts-badge-pulse {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* Grid & Card Aesthetics */
+.ts-sccb-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.ts-sccb-card {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 26px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.01);
+}
+
+.ts-sccb-card:hover {
+    transform: translateY(-3px);
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03);
+}
+
+.ts-sccb-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.ts-sccb-card-icon {
+    background: #ffffff;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.post-icon {
+    color: #4f46e5;
+    background: #e0e7ff;
+    border-color: #c7d2fe;
+}
+
+/* Active Comment Block Glow (Emerald Light Theme) */
+.ts-sccb-card.active-glow {
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    border-color: #bbf7d0;
+}
+
+.ts-sccb-card.active-glow .status-icon {
+    color: #047857;
+    background: #d1fae5;
+    border-color: #a7f3d0;
+}
+
+/* Inactive Comment Block (Amber Light Theme) */
+.ts-sccb-card.inactive-glow {
+    background: linear-gradient(135deg, #fffbeb 0%, #fffbeb 100%);
+    border-color: #fde68a;
+}
+
+.ts-sccb-card.inactive-glow .status-icon {
+    color: #b45309;
+    background: #fef3c7;
+    border-color: #fde68a;
+}
+
+.ts-sccb-card-icon .dashicons {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.ts-sccb-card-header h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.ts-sccb-stat-wrapper p {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.ts-sccb-stat {
+    font-size: 36px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+}
+
+/* Status row inside Card 2 */
+.ts-sccb-status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.ts-sccb-status-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    transition: color 0.3s ease;
+}
+
+.active-glow .ts-sccb-status-text {
+    color: #065f46;
+}
+
+.inactive-glow .ts-sccb-status-text {
+    color: #92400e;
+}
+
+/* iOS-Style Toggle Switch */
+.ts-sccb-switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 24px;
+}
+
+.ts-sccb-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.ts-sccb-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cbd5e1;
+    transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 34px;
+    border: 1px solid #cbd5e1;
+}
+
+.ts-sccb-slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.ts-sccb-switch input:checked + .ts-sccb-slider {
+    background-color: #10b981;
+    border-color: #10b981;
+}
+
+.ts-sccb-switch input:checked + .ts-sccb-slider:before {
+    transform: translateX(24px);
+}
+
+/* Action Alert Box (Crimson Light Theme) */
+.ts-sccb-action-box {
+    background: linear-gradient(135deg, #fdf2f2 0%, #fff5f5 100%);
+    border-radius: 14px;
+    border: 1px solid #fecaca;
+    padding: 28px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.01);
+}
+
+.ts-sccb-action-header {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.ts-sccb-action-alert-icon {
+    background: #fee2e2;
+    color: #ef4444;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #fecaca;
+    flex-shrink: 0;
+}
+
+.ts-sccb-action-alert-icon .dashicons {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+}
+
+.ts-sccb-action-box h2 {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #991b1b;
+}
+
+.ts-sccb-action-box p {
+    font-size: 13.5px;
+    color: #7f1d1d;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Premium Button Styling */
+.ts-sccb-btn-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+    font-family: inherit;
+}
+
+.ts-sccb-btn-danger:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25);
+    background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+}
+
+.ts-sccb-btn-danger:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.ts-sccb-btn-danger:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    border-color: #cbd5e1;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.ts-sccb-btn-danger .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+/* Redesigned Progress Bar (Light Theme Red Fill) */
+.ts-sccb-progress-container {
+    margin-top: 20px;
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    padding: 16px;
+    border-radius: 10px;
+}
+
+.ts-sccb-progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.ts-sccb-progress-pct {
+    color: #dc2626;
+}
+
+.ts-sccb-progress-bar-wrapper {
+    background: #f1f5f9;
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+    position: relative;
+}
+
+.ts-sccb-progress-bar {
+    background: linear-gradient(90deg, #ef4444, #f43f5e, #ec4899);
+    height: 100%;
+    width: 0;
+    transition: width 0.4s ease;
+    border-radius: 10px;
+}
+
+/* Notification Messages */
+.ts-sccb-message {
+    margin-top: 15px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid transparent;
+}
+
+.ts-sccb-message.success {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.ts-sccb-message.error {
+    background: #fdf2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+/* Floating Toast Notifications (Light theme style) */
+#ts-sccb-toast-container {
+    position: fixed;
+    top: 50px;
+    right: 30px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.ts-sccb-toast {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    padding: 14px 20px;
+    border-radius: 10px;
+    color: #1e293b;
+    font-size: 13.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 250px;
+    max-width: 350px;
+    pointer-events: auto;
+    backdrop-filter: blur(5px);
+    transform: translateX(120%);
+    animation: ts-toast-slide-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15) forwards;
+}
+
+@keyframes ts-toast-slide-in {
+    100% { transform: translateX(0); }
+}
+
+.ts-sccb-toast.toast-success {
+    border-left: 4px solid #10b981;
+}
+
+.ts-sccb-toast.toast-error {
+    border-left: 4px solid #ef4444;
+}
+
+.ts-sccb-toast .dashicons {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.ts-sccb-toast.toast-success .dashicons {
+    color: #10b981;
+}
+
+.ts-sccb-toast.toast-error .dashicons {
+    color: #ef4444;
+}
+
+/* Footer Styling */
+.ts-sccb-footer {
+    border-top: 1px solid #f1f5f9;
+    padding-top: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.ts-sccb-footer p {
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* Custom Login Card Elements */
+.ts-sccb-card-full {
+    grid-column: span 2;
+}
+
+.ts-sccb-login-slug-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.ts-sccb-input {
+    flex-grow: 1;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: #1e293b;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.ts-sccb-input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.ts-sccb-btn-primary {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(99, 102, 241, 0.15);
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.ts-sccb-btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(99, 102, 241, 0.25);
+    background: linear-gradient(135deg, #818cf8 0%, #4f46e5 100%);
+}
+
+.ts-sccb-btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.ts-sccb-btn-primary:disabled {
+    background: #e2e8f0;
+    color: #94a3b8;
+    border-color: #cbd5e1;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.ts-sccb-link {
+    color: #4f46e5;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.ts-sccb-link:hover {
+    color: #6366f1;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .ts-sccb-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    .ts-sccb-card-full {
+        grid-column: span 1;
+    }
+    .ts-sccb-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    .ts-sccb-badge {
+        align-self: flex-start;
+    }
+}
