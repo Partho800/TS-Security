@@ -3,9 +3,9 @@
 Plugin Name: TS Security
 Plugin URI: https://techsoulbd.com/
 Description: Safely cleans all blog posts from the database, blocks spam, disables comments, protects XML-RPC, and hides the WordPress admin login URL.
-Version: 1.3
-Author: Techsoul
-Author URI: https://techsoulbd.com/
+Version: 1.4
+Author: Raju
+Author URI: https://pnscodebd.vercel.app/
 License: GPL2
 */
 
@@ -114,6 +114,73 @@ if (!function_exists('ts_sccb_restrict_rest_api')) {
 // ==========================================
 // 3. CUSTOM LOGIN URL SHIELD (WPS HIDE LOGIN ALTERNATIVE)
 // ==========================================
+if (!function_exists('ts_sccb_is_custom_login_request')) {
+    function ts_sccb_is_custom_login_request($slug) {
+        if (empty($slug)) {
+            return false;
+        }
+
+        $request_uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
+        $request_path = trim((string) parse_url($request_uri, PHP_URL_PATH), '/');
+
+        // Handle site in subdirectory (e.g. /Test/)
+        $base_path = trim((string) parse_url(home_url(), PHP_URL_PATH), '/');
+        if (!empty($base_path)) {
+            if ($request_path === $base_path) {
+                $request_path = '';
+            } elseif (strpos($request_path, $base_path . '/') === 0) {
+                $request_path = trim(substr($request_path, strlen($base_path)), '/');
+            }
+        }
+
+        // Handle PATHINFO permalinks (/index.php/slug)
+        if (strpos($request_path, 'index.php/') === 0) {
+            $request_path = trim(substr($request_path, strlen('index.php/')), '/');
+        }
+
+        if ($request_path === $slug) {
+            return true;
+        }
+
+        // Fallback for Plain permalinks (/?slug)
+        if (!get_option('permalink_structure') && isset($_GET[$slug])) {
+            return true;
+        }
+
+        return false;
+    }
+}
+
+add_action('plugins_loaded', 'ts_sccb_detect_custom_login');
+if (!function_exists('ts_sccb_detect_custom_login')) {
+    function ts_sccb_detect_custom_login() {
+        $slug = get_option('ts_sccb_login_slug', 'dashboard');
+        if (empty($slug)) {
+            return;
+        }
+
+        if (ts_sccb_is_custom_login_request($slug)) {
+            if (!defined('TS_SCCB_CUSTOM_LOGIN')) {
+                define('TS_SCCB_CUSTOM_LOGIN', true);
+            }
+            $GLOBALS['pagenow'] = 'wp-login.php';
+        }
+    }
+}
+
+add_action('wp_loaded', 'ts_sccb_serve_custom_login');
+if (!function_exists('ts_sccb_serve_custom_login')) {
+    function ts_sccb_serve_custom_login() {
+        if (defined('TS_SCCB_CUSTOM_LOGIN') && TS_SCCB_CUSTOM_LOGIN) {
+            global $user_login, $error, $errors, $interim_login, $action, $redirect_to, $requested_redirect_to, $shake_error_codes, $wp_error, $pagenow;
+            $pagenow = 'wp-login.php';
+            status_header(200);
+            @require_once ABSPATH . 'wp-login.php';
+            exit;
+        }
+    }
+}
+
 add_action('init', 'ts_sccb_hide_login_init');
 if (!function_exists('ts_sccb_hide_login_init')) {
     function ts_sccb_hide_login_init() {
@@ -122,34 +189,12 @@ if (!function_exists('ts_sccb_hide_login_init')) {
             return;
         }
 
-        $request_uri = $_SERVER['REQUEST_URI'];
-        $request_path = trim(parse_url($request_uri, PHP_URL_PATH), '/');
-        
-        // Handle site in subdirectory (e.g. /Test/)
-        $site_path = trim(parse_url(site_url(), PHP_URL_PATH), '/');
-        if (!empty($site_path)) {
-            if (strpos($request_path, $site_path) === 0) {
-                $request_path = trim(substr($request_path, strlen($site_path)), '/');
-            }
-        }
-
-        // If requested path matches custom login slug
-        if ($request_path === $slug) {
-            $token = wp_generate_password(24, false);
-            setcookie('ts_sccb_access', $token, time() + 86400 * 30, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true);
-            update_option('ts_sccb_access_token', $token);
-            
-            $query_args = $_GET;
-            $redirect_url = add_query_arg($query_args, site_url('wp-login.php'));
-            wp_safe_redirect($redirect_url);
-            exit;
-        }
-
         // Block direct access to wp-admin for unauthenticated users, sending them to 404
         $is_admin = is_admin();
         $is_ajax = defined('DOING_AJAX') && DOING_AJAX;
         $is_cron = defined('DOING_CRON') && DOING_CRON;
-        $is_admin_post = (strpos($_SERVER['SCRIPT_NAME'], 'wp-admin/admin-post.php') !== false);
+        $script_name = isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '';
+        $is_admin_post = (strpos($script_name, 'wp-admin/admin-post.php') !== false);
 
         if ($is_admin && !$is_ajax && !$is_cron && !$is_admin_post && !is_user_logged_in()) {
             wp_safe_redirect(home_url('404'));
@@ -166,25 +211,65 @@ if (!function_exists('ts_sccb_login_init_check')) {
             return;
         }
 
+        // Allow requests served via the custom login slug
+        if (defined('TS_SCCB_CUSTOM_LOGIN') && TS_SCCB_CUSTOM_LOGIN) {
+            return;
+        }
+
         // Skip redirect check if this is an AJAX validation request
         $is_ajax = defined('DOING_AJAX') && DOING_AJAX;
         if ($is_ajax) {
             return;
         }
 
-        // Allow password reset validation actions
+        // Allow password reset and postpass validation actions
         $action = isset($_GET['action']) ? $_GET['action'] : '';
-        if (in_array($action, array('rp', 'resetpass'))) {
+        if (in_array($action, array('rp', 'resetpass', 'postpass', 'confirmaction'), true)) {
             return;
         }
 
-        $token = get_option('ts_sccb_access_token', '');
-        $cookie_token = isset($_COOKIE['ts_sccb_access']) ? $_COOKIE['ts_sccb_access'] : '';
+        wp_safe_redirect(home_url('404'));
+        exit;
+    }
+}
 
-        if (empty($cookie_token) || $cookie_token !== $token) {
-            wp_safe_redirect(home_url('404'));
-            exit;
+if (!function_exists('ts_sccb_replace_login_url')) {
+    function ts_sccb_replace_login_url($url) {
+        $slug = get_option('ts_sccb_login_slug', 'dashboard');
+        if (empty($slug) || strpos($url, 'wp-login.php') === false) {
+            return $url;
         }
+
+        if (get_option('permalink_structure')) {
+            return str_replace('wp-login.php', $slug, $url);
+        }
+
+        if (strpos($url, 'wp-login.php?') !== false) {
+            return str_replace('wp-login.php?', '?' . $slug . '&', $url);
+        }
+
+        return str_replace('wp-login.php', '?' . $slug, $url);
+    }
+}
+
+add_filter('site_url', 'ts_sccb_filter_site_url', 10, 4);
+if (!function_exists('ts_sccb_filter_site_url')) {
+    function ts_sccb_filter_site_url($url, $path, $scheme, $blog_id = null) {
+        return ts_sccb_replace_login_url($url);
+    }
+}
+
+add_filter('network_site_url', 'ts_sccb_filter_network_site_url', 10, 3);
+if (!function_exists('ts_sccb_filter_network_site_url')) {
+    function ts_sccb_filter_network_site_url($url, $path, $scheme) {
+        return ts_sccb_replace_login_url($url);
+    }
+}
+
+add_filter('wp_redirect', 'ts_sccb_filter_wp_redirect', 10, 2);
+if (!function_exists('ts_sccb_filter_wp_redirect')) {
+    function ts_sccb_filter_wp_redirect($location, $status) {
+        return ts_sccb_replace_login_url($location);
     }
 }
 
@@ -193,7 +278,7 @@ if (!function_exists('ts_sccb_filter_login_url')) {
     function ts_sccb_filter_login_url($login_url, $redirect, $force_reauth) {
         $slug = get_option('ts_sccb_login_slug', 'dashboard');
         if (!empty($slug)) {
-            $login_url = site_url($slug);
+            $login_url = get_option('permalink_structure') ? site_url($slug) : site_url('?' . $slug);
             if (!empty($redirect)) {
                 $login_url = add_query_arg('redirect_to', urlencode($redirect), $login_url);
             }
